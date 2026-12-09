@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ゆきオフ会 BINGO</title>
-<meta name="claude:search" content="ビンゴ大会で出た数字を打ち込むと、ボールが転がって大きく発表されるビンゴ発表アプリ。雪うさぎのいる雪景色で、クマのフードの女の子がポーズを変えて盛り上げ、効果音と読み上げつき。B・I・N・G・Oの75マスの表に出た数字が光り、取り消し・おまかせ抽選・リーチとビンゴのお祝い画面、リーチの人数カウントと、ビンゴした人の名前の記録・一覧もある。ビンゴマシン、抽選表示ボードとも呼ばれるもの。">
+<meta name="claude:search" content="ビンゴ大会で出た数字を打ち込むと、ボールが転がって大きく発表されるビンゴ発表アプリ。雪うさぎのいる雪景色で、クマのフードの女の子がポーズを変えて盛り上げ、効果音つき。B・I・N・G・Oの75マスの表に出た数字が光り、取り消し・おまかせ抽選・リーチとビンゴのお祝い画面、リーチの人数カウントと、ビンゴした人の名前の記録・一覧もある。ビンゴマシン、抽選表示ボードとも呼ばれるもの。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -128,7 +128,6 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <details class="menu" id="menu"><summary>設定</summary>
      <div class="panel">
       <button type="button" id="snd">効果音 <span>あり</span></button>
-      <button type="button" id="vce">読み上げ <span>あり</span></button>
       <button type="button" id="full">全画面</button>
       <button type="button" id="reset">全部リセット</button>
      </div>
@@ -164,7 +163,7 @@ const KEY='yukioff-bingo-v1',ROLL=1400;
 const $=id=>document.getElementById(id);
 const letter=n=>L[Math.floor((n-1)/15)];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let st={drawn:[],winners:[],reaches:0,sound:true,voice:true},busy=false,curWin=-1;
+let st={drawn:[],winners:[],reaches:0,sound:true},busy=false,curWin=-1;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=w=>w.num?`${letter(w.num)}の${w.num}のとき（${w.at}個目）`:'';
 
@@ -185,7 +184,6 @@ const chime=()=>[1046.5,1318.5,1568,2093].forEach((f,i)=>tone(f,i*.08,.7,'triang
 const fanfare=()=>[[523,0],[659,.13],[784,.26],[1046,.39],[784,.62],[1046,.75]].forEach(([f,t])=>{tone(f,t,.4,'square',.06);tone(f*2,t,.35,'triangle',.05)});
 const reachSnd=()=>{[392,440,494,523,587,659,698,784].forEach((f,i)=>tone(f,i*.05,.18,'triangle',.1));[784,988,1175].forEach(f=>tone(f,.46,.6,'square',.05))};
 const buzz=()=>{tone(233,0,.18,'sawtooth',.07);tone(196,.17,.28,'sawtooth',.07)};
-const speak=txt=>{if(!st.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='ja-JP';speechSynthesis.speak(u)}catch(e){}};
 
 /* 紙ふぶき（雪と紙） */
 const cv=$('fx'),g2=cv.getContext('2d');let parts=[],raf=0;
@@ -209,7 +207,7 @@ const render=()=>{const d=st.drawn,last=d[d.length-1];
  $('cnt').textContent=d.length;$('wins').textContent=st.winners.length;$('reaches').textContent=st.reaches;$('reachDown').disabled=!st.reaches;
  $('recent').innerHTML=d.slice(-8).reverse().map(n=>`<span class="chip" style="--c:var(--${letter(n)})">${n}</span>`).join('');
  $('undo').disabled=!d.length;$('rand').disabled=d.length>=75;
- $('snd').lastElementChild.textContent=st.sound?'あり':'なし';$('vce').lastElementChild.textContent=st.voice?'あり':'なし'};
+ $('snd').lastElementChild.textContent=st.sound?'あり':'なし'};
 
 /* 発表 */
 const announce=n=>{if(busy)return;const inp=$('num');
@@ -221,7 +219,7 @@ const announce=n=>{if(busy)return;const inp=$('num');
  let tick=0;
  if(!still){b.classList.add('roll');drum(ROLL/1000);tick=setInterval(()=>showBall(left[Math.floor(Math.random()*left.length)]),70)}
  setTimeout(()=>{clearInterval(tick);b.classList.remove('roll');showBall(n);void b.offsetWidth;b.classList.add('pop');
-  st.drawn.push(n);save();render();pose('party',true);say(`${letter(n)}の ${n}！`);chime();speak(`${letter(n)}の、${n}`);
+  st.drawn.push(n);save();render();pose('party',true);say(`${letter(n)}の ${n}！`);chime();
   const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,140);
   busy=false;$('go').disabled=false},still?0:ROLL)};
 
@@ -231,22 +229,22 @@ $('rand').addEventListener('click',()=>{const left=[];for(let k=1;k<=75;k++)if(!
 $('undo').addEventListener('click',()=>{if(busy||!st.drawn.length)return;const n=st.drawn.pop();save();render();showBall(st.drawn[st.drawn.length-1]);pose('wave');say(`${letter(n)}の ${n} を取り消したよ`)});
 /* お祝い画面：ビンゴ と リーチ */
 const CELE={
- bingo:{img:'crown',alt:'王冠の女の子',word:[...L],msg:'おめでとう！',voice:'ビンゴ！おめでとう！'},
- reach:{img:'reach',alt:'ドキドキする女の子',word:['リ','ー','チ','！'],msg:'あと1つでビンゴ！',voice:'リーチ！'}};
+ bingo:{img:'crown',alt:'王冠の女の子',word:[...L],msg:'おめでとう！'},
+ reach:{img:'reach',alt:'ドキドキする女の子',word:['リ','ー','チ','！'],msg:'あと1つでビンゴ！'}};
 const openCele=kind=>{const k={...CELE[kind]},c=Object.values(HEX);
  if(kind==='bingo'){const d=st.drawn;st.winners.push({name:'',at:d.length,num:d[d.length-1]||0});curWin=st.winners.length-1;save();render();
-  const w=curWin+1;k.msg=`${w}人目のビンゴ！おめでとう！`;k.voice=`ビンゴ！${w}人目、おめでとう！`;say(`ビンゴ ${w}人目！`);pose('party')}
- else{st.reaches++;save();render();k.msg=`${st.reaches}人目のリーチ！あと1つでビンゴ！`;k.voice=`リーチ！${st.reaches}人目！`;say(`リーチ ${st.reaches}人目！`)}
+  const w=curWin+1;k.msg=`${w}人目のビンゴ！おめでとう！`;say(`ビンゴ ${w}人目！`);pose('party')}
+ else{st.reaches++;save();render();k.msg=`${st.reaches}人目のリーチ！あと1つでビンゴ！`;say(`リーチ ${st.reaches}人目！`)}
  $('celeImg').src=IMG[k.img];$('celeImg').alt=k.alt;$('cele').setAttribute('aria-label',k.word.join(''));
  $('word').innerHTML=k.word.map((w,i)=>`<span style="--c:${c[i%c.length]};animation-delay:${i*.09}s">${w}</span>`).join('');
- $('celeMsg').textContent=k.msg;$('nameForm').hidden=kind!=='bingo';$('winName').value='';$('cele').classList.add('show');speak(k.voice);
+ $('celeMsg').textContent=k.msg;$('nameForm').hidden=kind!=='bingo';$('winName').value='';$('cele').classList.add('show');
  if(kind==='bingo'){fanfare();rain(220)}else{reachSnd();burst(innerWidth/2,innerHeight*.45,110);rain(50)}
  (kind==='bingo'?$('winName'):$('close')).focus()};
 const closeAll=()=>{for(const v of document.querySelectorAll('.veil'))v.classList.remove('show');$('menu').open=false;$('num').focus()};
 /* ビンゴした人の名前 */
 $('nameForm').addEventListener('submit',e=>{e.preventDefault();const w=st.winners[curWin];if(!w)return;
  w.name=$('winName').value.trim().slice(0,20);save();
- if(w.name){$('celeMsg').textContent=`${w.name}さん、おめでとう！`;speak(`${w.name}さん、おめでとう！`);say(`${w.name}さん ビンゴ！`)}
+ if(w.name){$('celeMsg').textContent=`${w.name}さん、おめでとう！`;say(`${w.name}さん ビンゴ！`)}
  $('close').focus()});
 const renderList=()=>{const ws=st.winners;$('wlEmpty').hidden=ws.length>0;$('copy').disabled=!ws.length;
  $('wl').innerHTML=ws.map((w,i)=>`<li><span class="no">${i+1}人目</span><input data-i="${i}" maxlength="20" value="${esc(w.name)}" placeholder="名前" aria-label="${i+1}人目の名前"><span class="at">${esc(when(w))}</span><button type="button" class="mini" data-del="${i}">削除</button></li>`).join('')};
@@ -266,7 +264,6 @@ $('reachDown').addEventListener('click',()=>{if(st.reaches<1)return;st.reaches--
 $('close').addEventListener('click',closeAll);
 $('cele').addEventListener('click',e=>{if(e.target.id==='cele')closeAll()});
 $('snd').addEventListener('click',()=>{st.sound=!st.sound;save();render()});
-$('vce').addEventListener('click',()=>{st.voice=!st.voice;if(!st.voice&&'speechSynthesis' in window)speechSynthesis.cancel();save();render()});
 $('full').addEventListener('click',()=>{const d=document;try{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>say('全画面にできなかったよ'))}catch(e){say('全画面にできなかったよ')}$('menu').open=false});
 $('reset').addEventListener('click',()=>{$('menu').open=false;$('ask').classList.add('show');$('no').focus()});
 $('no').addEventListener('click',closeAll);
@@ -284,7 +281,7 @@ $('num').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0
 const start=data=>{let s=data&&Array.isArray(data.drawn)?data:null;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
  if(s&&Array.isArray(s.drawn)){st.drawn=[...new Set(s.drawn.map(Number).filter(valid))];st.winners=Array.isArray(s.winners)?s.winners.filter(o=>o&&typeof o==='object').map(o=>({name:String(o.name||'').slice(0,20),at:Math.max(0,Math.floor(Number(o.at))||0),num:valid(Number(o.num))?Number(o.num):0}))
-   :Array.from({length:Math.max(0,Math.floor(Number(s.wins))||0)},()=>({name:'',at:0,num:0}));st.reaches=Math.max(0,Math.floor(Number(s.reaches))||0);st.sound=s.sound!==false;st.voice=s.voice!==false}
+   :Array.from({length:Math.max(0,Math.floor(Number(s.wins))||0)},()=>({name:'',at:0,num:0}));st.reaches=Math.max(0,Math.floor(Number(s.reaches))||0);st.sound=s.sound!==false}
  render();const last=st.drawn[st.drawn.length-1];showBall(last);
  if(last)say(`さいごに出たのは ${letter(last)}の ${last}`);
  $('num').focus()};
