@@ -264,6 +264,11 @@ $('reachDown').addEventListener('click',()=>{if(st.reaches<1)return;st.reaches--
 $('close').addEventListener('click',closeAll);
 $('cele').addEventListener('click',e=>{if(e.target.id==='cele')closeAll()});
 $('snd').addEventListener('click',()=>{st.sound=!st.sound;save();render()});
+/* 設定メニューが画面の外にはみ出さないように寄せる */
+const fitMenu=()=>{const p=$('menu').querySelector('.panel');p.style.translate='';if(!$('menu').open)return;
+ const r=p.getBoundingClientRect(),m=8;let dx=0;if(r.left<m)dx=m-r.left;else if(r.right>innerWidth-m)dx=innerWidth-m-r.right;
+ if(dx)p.style.translate=`${Math.round(dx)}px 0`};
+$('menu').addEventListener('toggle',fitMenu);addEventListener('resize',fitMenu);
 $('full').addEventListener('click',()=>{const d=document;try{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>say('全画面にできなかったよ'))}catch(e){say('全画面にできなかったよ')}$('menu').open=false});
 $('reset').addEventListener('click',()=>{$('menu').open=false;$('ask').classList.add('show');$('no').focus()});
 $('no').addEventListener('click',closeAll);
