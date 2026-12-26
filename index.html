@@ -39,6 +39,7 @@ button:disabled{opacity:.45;cursor:default}
 .veil :focus-visible{outline-color:#fff}
 .box :focus-visible,.final :focus-visible{outline-color:var(--ink)}
 input.bad{animation:shake .35s}
+.fs svg{width:20px;height:20px;margin-right:7px;flex:none}
 details.menu{position:relative}
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -481,11 +482,11 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <button type="button" id="undo">取り消し</button>
     <button type="button" class="reach" id="reach">リーチ！</button>
     <button type="button" class="win" id="win">ビンゴ！</button>
+    <button type="button" class="fs" id="fsTop" title="全画面（F キー）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>全画面</span></button>
     <details class="menu" id="menu"><summary>設定</summary>
      <div class="panel">
       <button type="button" id="snd">効果音 <span>あり</span></button>
       <button type="button" id="mode">演出 <span>たっぷり</span></button>
-      <button type="button" id="full">全画面</button>
       <button type="button" id="toOpen">オープニング</button>
       <button type="button" id="toRule">カードの書き方</button>
       <button type="button" id="toFinal">結果発表</button>
@@ -552,7 +553,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </div>
 <div class="veil" id="open" role="dialog" aria-label="オープニング">
  <div class="op">
-  <div class="optext"><span class="opt yk">ゆきんこオフ会</span><div class="opb" id="opb"></div><span class="opd">2026.12.26</span><button type="button" class="go opgo" id="opGo">スタート！</button><div class="opsub"><button type="button" id="opRule">カードの書き方</button><button type="button" id="opSkip">カウントダウンなしで始める</button></div></div>
+  <div class="optext"><span class="opt yk">ゆきんこオフ会</span><div class="opb" id="opb"></div><span class="opd">2026.12.26</span><button type="button" class="go opgo" id="opGo">スタート！</button><div class="opsub"><button type="button" class="fs" id="fsOpen" title="全画面（F キー）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>全画面</span></button><button type="button" id="opRule">カードの書き方</button><button type="button" id="opSkip">カウントダウンなしで始める</button></div></div>
   <img class="opgirl" id="opGirl" alt="手をふる女の子">
  </div>
  <div class="count" id="count"><b id="cntn"></b></div>
@@ -897,7 +898,13 @@ const fitMenu=()=>{const p=$('menu').querySelector('.panel');p.style.translate='
  const r=p.getBoundingClientRect(),m=8;let dx=0;if(r.left<m)dx=m-r.left;else if(r.right>innerWidth-m)dx=innerWidth-m-r.right;
  if(dx)p.style.translate=`${Math.round(dx)}px 0`};
 $('menu').addEventListener('toggle',fitMenu);addEventListener('resize',()=>{fit();G.size();fitMenu()});
-$('full').addEventListener('click',()=>{const d=document;try{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>say('全画面にできなかったよ'))}catch(e){say('全画面にできなかったよ')}$('menu').open=false});
+/* 全画面：上のボタン・オープニングのボタン・F キー。使えない端末ではボタンを出さない */
+const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,fsOk=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const fsFail=()=>say('全画面にできなかったよ'),fsToggle=()=>{const d=document,r=d.documentElement;try{const p=fsOn()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(r.requestFullscreen||r.webkitRequestFullscreen).call(r);if(p&&p.catch)p.catch(fsFail)}catch(e){fsFail()}};
+const fsUi=()=>{for(const b of document.querySelectorAll('.fs')){b.hidden=!fsOk;b.lastElementChild.textContent=fsOn()?'全画面をやめる':'全画面'}};fsUi();
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fsUi);
+$('fsTop').addEventListener('click',()=>{fsToggle();focusNum()});$('fsOpen').addEventListener('click',()=>{fsToggle();$('opGo').focus({preventScroll:true})});
+addEventListener('keydown',e=>{if((e.code!=='KeyF'&&e.key!=='f')||e.metaKey||e.ctrlKey||e.altKey||e.repeat||!fsOk)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.id!=='num'&&a.type!=='range')return;e.preventDefault();fsToggle()});
 $('reset').addEventListener('click',()=>{$('menu').open=false;$('ask').classList.add('show2');$('no').focus()});
 $('no').addEventListener('click',closeAll);
 $('yes').addEventListener('click',()=>{st.drawn=[];st.winners=[];curWin=-1;st.reaches=0;hotNew=false;save();render();G.sync();showBall(0);opening()});
